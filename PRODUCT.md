@@ -29,7 +29,8 @@ A private, password-protected record of one specific group's real spending, at l
 
 - **Static, no build step:** plain HTML, CSS and vanilla JS on static hosting. No framework, bundler or backend.
 - **Encrypted data only:** financial data stays in AES-256-CBC `.enc` files (PBKDF2-SHA256, 10,000 iterations) that are decrypted on the client. No plaintext financial data in the repo or in the page source.
-- **Polish only:** all UI copy is in Polish and amounts are shown in złoty (`1 234.56 zł`). No other language is planned.
+- **Polish only:** all UI copy is in Polish and amounts are shown in złoty (`1 234,56 zł`, comma decimal). No other language is planned.
+- **Item amounts are per-unit prices.** In each item, `price` ("Kwota") is the price per unit, or the average per unit when a deal applied (e.g. 9 cars for 48 zł → 5.33 zł). When `numberOfItems` is `"-"`, `price` is the amount for the whole line. An event's `totalPrice` ("Suma wydatków") is the amount actually paid. Quantity × price can differ from it by a few grosze, and that is accepted. Do not change the data format or recompute totals to hide the difference.
 - Terminology in use: "Plan Finansowy", "Początkowy budżet", "Dostępny budżet", "Suma wydatków", "Razem", "Produkt / Liczba sztuk / Kwota".
 - **Multiple school years:** the site keeps all years. Each school year (2025/2026, 2026/2027, …) gets its own tab; historical years stay available read-only in their tabs, and each new year is added as a new tab. Not yet implemented: the current site shows only 2025/2026.
 

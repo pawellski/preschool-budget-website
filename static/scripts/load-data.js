@@ -163,13 +163,19 @@ const CHEVRON_SVG = '<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"
 // ---------- rendering ----------
 
 function createItemsTable(event) {
-    const table = el("table");
+    const table = el("table", "items");
+    table.setAttribute("aria-label", event.name);
     table.innerHTML = `
+        <colgroup>
+            <col class="col-product">
+            <col class="col-qty">
+            <col class="col-amount">
+        </colgroup>
         <thead>
             <tr>
-                <th scope="col">Produkt</th>
-                <th scope="col">Liczba sztuk</th>
-                <th scope="col">Kwota</th>
+                <th scope="col" class="product">Produkt</th>
+                <th scope="col" class="qty">Liczba sztuk</th>
+                <th scope="col" class="amount">Kwota</th>
             </tr>
         </thead>
     `;
@@ -177,21 +183,25 @@ function createItemsTable(event) {
     const tbody = el("tbody");
     event.items.forEach(item => {
         const tr = el("tr");
+        const quantity = String(item.numberOfItems).trim();
         tr.append(
-            el("td", "left", item.product),
-            el("td", null, String(item.numberOfItems)),
+            el("td", "product", item.product),
+            el("td", "qty", quantity === "-" ? "–" : quantity),
             el("td", "amount", formatPrice(item.price))
         );
         tbody.appendChild(tr);
     });
+    table.appendChild(tbody);
 
+    const tfoot = el("tfoot");
     const sum = el("tr", "sum-row");
-    const sumLabel = el("td", null, "Suma wydatków");
+    const sumLabel = el("th", "product", "Suma wydatków");
+    sumLabel.scope = "row";
     sumLabel.colSpan = 2;
     sum.append(sumLabel, el("td", "amount", formatPrice(event.totalPrice)));
-    tbody.appendChild(sum);
+    tfoot.appendChild(sum);
+    table.appendChild(tfoot);
 
-    table.appendChild(tbody);
     return table;
 }
 
@@ -236,7 +246,7 @@ function createMonthTile(entry, index) {
         });
 
         const totalDiv = el("p", "month-total");
-        totalDiv.append("Razem: ", el("span", "amount", formatPrice(data.totalPrice)));
+        totalDiv.append(el("span", null, "Razem"), el("span", "amount", formatPrice(data.totalPrice)));
         inner.appendChild(totalDiv);
     } else {
         inner.appendChild(el("p", "month-empty", isFuture
