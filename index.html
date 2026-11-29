@@ -3,31 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="static/styles/tokens.css" rel="stylesheet" type="text/css">
   <link href="static/styles/login-style.css" rel="stylesheet" type="text/css">
-  <title>Logowanie | Budżet</title>
+  <title>Logowanie | Budżet Grupy Konwalie</title>
+  <link rel="icon" href="static/images/lily-mark.svg" type="image/svg+xml">
 </head>
 <body>
 
-  <div class="page-wrapper">
-
-    <div class="top-image">
-      <img src="static/images/lilies-of-the-valley.png" alt="Konwalie">
-    </div>
-
-    <main>
-      <h2>Wprowadź hasło</h2>
-      <form id="login-form">
-        <input type="password" id="password-input" placeholder="Hasło" required>
-        <button type="submit">Zaloguj</button>
-      </form>
-      <div id="login-error"><span class="error-msg">Nieprawidłowe hasło</span></div>
-    </main>
-
-    <footer>
-      <span>Grupa Konwalie © 2026 | All rights reserved</span>
-    </footer>
-
+  <div class="top-image">
+    <img src="static/images/lilies-of-the-valley.png" alt="">
   </div>
+
+  <main>
+    <h1>Grupa Konwalie</h1>
+    <p class="subtitle">Plan Finansowy 2025/2026</p>
+
+    <form id="login-form" novalidate>
+      <label for="password-input">Wprowadź hasło</label>
+      <input type="password" id="password-input" name="password"
+             autocomplete="current-password" required
+             aria-describedby="login-error">
+      <p id="login-error" class="error-msg" role="alert" hidden>Nieprawidłowe hasło. Spróbuj ponownie.</p>
+      <button type="submit">Zaloguj</button>
+    </form>
+  </main>
+
+  <footer>
+    <span>Grupa Konwalie © 2026 | All rights reserved</span>
+  </footer>
 
   <script src="static/scripts/login.js"></script>
 </body>

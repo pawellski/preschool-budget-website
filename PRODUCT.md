@@ -37,7 +37,8 @@ A private, password-protected record of one specific group's real spending, at l
 ## Brand Commitments
 
 - **Binding:** the name "Grupa Konwalie" must always appear; it is the group's identity.
-- **Open to reconsideration:** the lilies-of-the-valley illustration (`static/images/lilies-of-the-valley.png`) is the current asset, but it may be replaced or reworked in future design work.
+- **Group mark:** a drawn line-art lily-of-the-valley sprig (`static/images/lily-mark.svg`, inlined in `app.html`) identifies the group on the budget page and is the favicon.
+- **Open to reconsideration:** the lilies-of-the-valley photo (`static/images/lilies-of-the-valley.png`) now appears only on the login page as a welcome image. It was removed from the budget page as decoration that pushed the data down.
 
 ## Evidence on Hand
 
