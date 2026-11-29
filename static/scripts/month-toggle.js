@@ -1,17 +1,19 @@
+function setMonthOpen(month, open) {
+    const button = month.querySelector(".month-header");
+    const content = month.querySelector(".month-content");
+
+    month.classList.toggle("open", open);
+    button.setAttribute("aria-expanded", String(open));
+    // Collapsed content stays out of the tab order and the accessibility tree.
+    content.inert = !open;
+}
+
 function initMonthToggle() {
-    document.querySelectorAll('.month').forEach(month => {
-        const header = month.querySelector('.month-header');
-        const content = month.querySelector('.month-content');
-        const arrow = header.querySelector('.arrow');
-        
-        header.addEventListener('click', () => {
-            content.classList.toggle('open');
-            arrow.classList.toggle('open');
-            if (content.classList.contains('open')) {
-                content.style.maxHeight = content.scrollHeight + 'px';
-            } else {
-                content.style.maxHeight = '0';
-            }
+    document.querySelectorAll(".month").forEach(month => {
+        setMonthOpen(month, month.classList.contains("open"));
+
+        month.querySelector(".month-header").addEventListener("click", () => {
+            setMonthOpen(month, !month.classList.contains("open"));
         });
     });
 }

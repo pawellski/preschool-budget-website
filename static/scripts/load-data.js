@@ -63,149 +63,334 @@ async function decrypt(encBase64, password) {
     return new TextDecoder().decode(decrypted);
 }
 
-async function loadAndDecryptFile(filePath) {
-    const password = sessionStorage.getItem("pass");
-    if (!password) {
-        alert("Nie udało się odszyfrować danych. Nieprawidłowe hasło.");
-        window.location.href = "index.html";
-        return;
-    }
+const DATA_DIR = "./static/data/";
 
-    try {
-        const content = await fetch(filePath);
-        const encBase64Json = await content.text();
-        const decryptedText = await decrypt(encBase64Json, password);
-        return JSON.parse(decryptedText);
-    } catch (ex) {
-        console.error("Cannot decrypt cryptogram: ", ex);
-        alert("Nie udało się odszyfrować danych. Nieprawidłowe hasło.");
-        window.location.href = "index.html";
-        return;
+class DataLoadError extends Error {
+    constructor(kind, filePath, cause) {
+        super(`${kind}: ${filePath}`);
+        this.kind = kind; // "network" | "missing" | "decrypt"
+        this.filePath = filePath;
+        this.cause = cause;
     }
 }
+
+async function fetchEncrypted(filePath) {
+    let response;
+    try {
+        response = await fetch(filePath, { cache: "no-cache" });
+    } catch (ex) {
+        throw new DataLoadError("network", filePath, ex);
+    }
+    if (!response.ok) {
+        throw new DataLoadError("missing", filePath);
+    }
+    return response.text();
+}
+
+async function loadAndDecryptFile(filePath, password) {
+    const encBase64Json = await fetchEncrypted(filePath);
+    try {
+        const decryptedText = await decrypt(encBase64Json.trim(), password);
+        return JSON.parse(decryptedText);
+    } catch (ex) {
+        throw new DataLoadError("decrypt", filePath, ex);
+    }
+}
+
+// ---------- formatting ----------
+
+const NBSP = " ";
 
 function formatPrice(value) {
     const number = Number(value);
-    const [intPart, decPart] = number.toFixed(2).split(".");
-    const intWithSpaces = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-    return `${intWithSpaces}.${decPart} zł`;
+    const sign = number < 0 ? "−" : "";
+    const [intPart, decPart] = Math.abs(number).toFixed(2).split(".");
+    const intGrouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+    return `${sign}${intGrouped},${decPart}${NBSP}zł`;
 }
 
-function createMonthTile(monthData) {
-    const monthsContainer = document.querySelector(".months");
+function parseIsoDate(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+    if (!match) return null;
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    return Number.isNaN(date.getTime()) ? null : date;
+}
 
-    const monthDiv = document.createElement("div");
-    monthDiv.classList.add("month");
+function formatLongDate(date) {
+    return new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "long", year: "numeric" }).format(date);
+}
 
-    const header = document.createElement("div");
-    header.classList.add("month-header");
-    header.innerHTML = `
-        ${monthData.month}
-        <button class="arrow" aria-label="Rozwiń">&#9654;</button>
+// Full budget = green, half = amber, empty = red. Interpolated in OKLCH
+// between three stops so the middle reads as amber instead of muddy brown.
+const BUDGET_COLOR_STOPS = [
+    { at: 0.0, l: 0.55, c: 0.19, h: 28 },  // red
+    { at: 0.5, l: 0.70, c: 0.16, h: 72 },  // amber
+    { at: 1.0, l: 0.56, c: 0.15, h: 145 }  // green
+];
+
+function budgetColor(remainingShare) {
+    const stops = BUDGET_COLOR_STOPS;
+    const upperIndex = Math.max(1, stops.findIndex(stop => stop.at >= remainingShare));
+    const a = stops[upperIndex - 1];
+    const b = stops[upperIndex];
+    const t = (remainingShare - a.at) / (b.at - a.at);
+    const mix = key => a[key] + (b[key] - a[key]) * t;
+    return `oklch(${mix("l").toFixed(3)} ${mix("c").toFixed(3)} ${mix("h").toFixed(1)})`;
+}
+
+// "2025_09.enc" -> { year: 2025, month: 9 }
+function parsePeriod(fileName) {
+    const match = /(\d{4})_(\d{2})/.exec(fileName);
+    return match ? { year: Number(match[1]), month: Number(match[2]) } : null;
+}
+
+function comparePeriodToToday(period) {
+    if (!period) return 0;
+    const now = new Date();
+    const current = now.getFullYear() * 12 + now.getMonth() + 1;
+    return period.year * 12 + period.month - current;
+}
+
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+const CHEVRON_SVG = '<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+// ---------- rendering ----------
+
+function createItemsTable(event) {
+    const table = el("table");
+    table.innerHTML = `
+        <thead>
+            <tr>
+                <th scope="col">Produkt</th>
+                <th scope="col">Liczba sztuk</th>
+                <th scope="col">Kwota</th>
+            </tr>
+        </thead>
     `;
-    monthDiv.appendChild(header);
 
-    const content = document.createElement("div");
-    content.classList.add("month-content");
+    const tbody = el("tbody");
+    event.items.forEach(item => {
+        const tr = el("tr");
+        tr.append(
+            el("td", "left", item.product),
+            el("td", null, String(item.numberOfItems)),
+            el("td", "amount", formatPrice(item.price))
+        );
+        tbody.appendChild(tr);
+    });
 
-    monthData.events.forEach(event => {
-        const eventDiv = document.createElement("div");
-        eventDiv.classList.add("event");
+    const sum = el("tr", "sum-row");
+    const sumLabel = el("td", null, "Suma wydatków");
+    sumLabel.colSpan = 2;
+    sum.append(sumLabel, el("td", "amount", formatPrice(event.totalPrice)));
+    tbody.appendChild(sum);
 
-        const title = document.createElement("div");
-        title.classList.add("event-title");
-        title.textContent = event.name;
-        eventDiv.appendChild(title);
+    table.appendChild(tbody);
+    return table;
+}
 
-        const table = document.createElement("table");
-        table.innerHTML = `
-            <thead>
-                <tr>
-                    <th>Produkt</th>
-                    <th>Liczba sztuk</th>
-                    <th>Kwota</th>
-                </tr>
-            </thead>
-        `;
+function createMonthTile(entry, index) {
+    const { data, period } = entry;
+    const hasSpending = data.events.length > 0 && Number(data.totalPrice) !== 0;
+    const isFuture = comparePeriodToToday(period) > 0;
+    const label = period ? `${data.month} ${period.year}` : data.month;
+    const contentId = `month-content-${index}`;
 
-        const tbody = document.createElement("tbody");
+    const monthDiv = el("section", "month");
+    if (!hasSpending) monthDiv.classList.add("is-empty");
+    if (comparePeriodToToday(period) === 0) monthDiv.classList.add("open");
 
-        event.items.forEach(item => {
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-                <td class="left">${item.product}</td>
-                <td>${item.numberOfItems}</td>
-                <td>${formatPrice(item.price)}</td>
-            `;
-            tbody.appendChild(tr);
+    const heading = el("h2", "month-heading");
+    const button = el("button", "month-header");
+    button.type = "button";
+    button.setAttribute("aria-controls", contentId);
+    button.setAttribute("aria-expanded", "false");
+
+    const name = el("span", "month-name", label);
+    let statusText;
+    if (hasSpending) statusText = formatPrice(data.totalPrice);
+    else statusText = isFuture ? "jeszcze przed nami" : "brak wydatków";
+    const status = el("span", hasSpending ? "month-sum" : "month-sum is-muted", statusText);
+
+    button.append(name, status);
+    button.insertAdjacentHTML("beforeend", CHEVRON_SVG);
+    heading.appendChild(button);
+    monthDiv.appendChild(heading);
+
+    const content = el("div", "month-content");
+    content.id = contentId;
+    const inner = el("div", "month-inner");
+
+    if (hasSpending) {
+        data.events.forEach(event => {
+            const eventDiv = el("div", "event");
+            eventDiv.appendChild(el("h3", "event-title", event.name));
+            eventDiv.appendChild(createItemsTable(event));
+            inner.appendChild(eventDiv);
         });
 
-        const sum = document.createElement("tr");
-        sum.classList.add("sum-row");
-        sum.innerHTML = `
-            <td colspan="2">Suma wydatków</td>
-            <td>${formatPrice(event.totalPrice)}</td>
-        `;
+        const totalDiv = el("p", "month-total");
+        totalDiv.append("Razem: ", el("span", "amount", formatPrice(data.totalPrice)));
+        inner.appendChild(totalDiv);
+    } else {
+        inner.appendChild(el("p", "month-empty", isFuture
+            ? "Ten miesiąc jeszcze się nie zaczął."
+            : "W tym miesiącu nie było wydatków."));
+    }
 
-        tbody.appendChild(sum);
-        table.appendChild(tbody);
-        eventDiv.appendChild(table);
-
-        content.appendChild(eventDiv);
-    });
-
-    const totalDiv = document.createElement("div");
-    totalDiv.classList.add("month-total");
-    totalDiv.innerHTML = `
-        Razem: <span class="amount">${formatPrice(monthData.totalPrice)}</span>
-    `;
-    content.appendChild(totalDiv);
-
+    content.appendChild(inner);
     monthDiv.appendChild(content);
-    monthsContainer.appendChild(monthDiv);
+    return monthDiv;
 }
 
-function createSummaryTile(label, value) {
-    const tile = document.createElement("div");
-
-    const text = document.createTextNode(label + " ");
-    const span = document.createElement("span");
-    span.textContent = value;
-
-    tile.appendChild(text);
-    tile.appendChild(span);
-
-    return tile;
-}
-
-function fillSummary(initialBudget, availableBudget) {
+function renderSummary(initialBudget, expenses, updatedAt) {
     const summary = document.querySelector(".summary");
-    summary.appendChild(createSummaryTile("Początkowy budżet", formatPrice(initialBudget)));
-    summary.appendChild(createSummaryTile("Dostępny budżet", formatPrice(availableBudget)));
+    summary.replaceChildren();
+
+    const available = initialBudget - expenses;
+    const remainingShare = initialBudget > 0 ? Math.min(Math.max(available / initialBudget, 0), 1) : 0;
+    const remainingPercent = Math.round(remainingShare * 100);
+
+    const label = el("p", "summary-label", "Dostępny budżet");
+    label.id = "summary-label";
+
+    const amount = el("p", "summary-amount", formatPrice(available));
+    if (available < 0) amount.classList.add("is-negative");
+
+    const bar = el("div", "summary-bar");
+    bar.setAttribute("role", "img");
+    bar.setAttribute("aria-label", `Zostało ${remainingPercent}% początkowego budżetu`);
+    const fill = el("span", "summary-bar-fill");
+    fill.style.width = `${remainingShare * 100}%`;
+    fill.style.background = budgetColor(remainingShare);
+    bar.appendChild(fill);
+
+    const detail = el("p", "summary-detail");
+    detail.append(
+        "Wydano ",
+        el("strong", null, formatPrice(expenses)),
+        " z początkowego budżetu ",
+        el("strong", null, formatPrice(initialBudget))
+    );
+
+    summary.append(label, amount, bar, detail);
+
+    const date = parseIsoDate(updatedAt);
+    if (date) {
+        summary.appendChild(el("p", "summary-date", `Dane na dzień ${formatLongDate(date)}`));
+    }
+
+    summary.hidden = false;
 }
+
+// ---------- status ----------
+
+function setStatus(message, { error = false, action = null } = {}) {
+    const status = document.querySelector(".load-status");
+    status.replaceChildren();
+    status.hidden = message === null;
+    status.classList.toggle("is-error", error);
+    if (message === null) return;
+
+    status.appendChild(el("p", "load-message", message));
+    if (action) {
+        const button = el("button", "load-action", action.label);
+        button.type = "button";
+        button.addEventListener("click", action.onClick);
+        status.appendChild(button);
+    }
+}
+
+function goToLogin() {
+    sessionStorage.removeItem("pass");
+    window.location.replace("index.html");
+}
+
+function describeFile(filePath) {
+    const period = parsePeriod(filePath);
+    if (!period) return null;
+    const date = new Date(period.year, period.month - 1, 1);
+    return new Intl.DateTimeFormat("pl-PL", { month: "long", year: "numeric" }).format(date);
+}
+
+function showLoadError(error, isRoot) {
+    const retry = { label: "Spróbuj ponownie", onClick: loadAllData };
+
+    if (!(error instanceof DataLoadError) || error.kind === "network") {
+        setStatus("Nie udało się pobrać danych. Sprawdź połączenie z internetem i spróbuj ponownie.", { error: true, action: retry });
+        return;
+    }
+
+    if (error.kind === "missing") {
+        setStatus("Na serwerze brakuje części danych. Spróbuj ponownie za chwilę. Jeśli problem się powtarza, daj znać osobie prowadzącej budżet grupy.", { error: true, action: retry });
+        return;
+    }
+
+    if (isRoot) {
+        setStatus("Nie udało się odczytać danych tym hasłem. Zaloguj się ponownie.", { error: true, action: { label: "Zaloguj ponownie", onClick: goToLogin } });
+        return;
+    }
+
+    const period = describeFile(error.filePath);
+    const which = period ? ` za ${period}` : "";
+    setStatus(`Nie udało się odczytać danych${which}. Daj znać osobie prowadzącej budżet grupy.`, { error: true, action: retry });
+}
+
+// ---------- main ----------
+
+let loading = false;
 
 async function loadAllData() {
-    const rootData = await loadAndDecryptFile("./static/data/root_data.enc");
+    if (loading) return;
 
-    let expenses = 0.0;
-    const files = rootData.files;
-    for (const file of files) {
-        const data = await loadAndDecryptFile(`./static/data/${file}`);
-
-        expenses += data.totalPrice
-
-        createMonthTile(data);
-    }
-    fillSummary(rootData.initialBudget, rootData.initialBudget - expenses);
-
-    if (typeof initMonthToggle === "function") {
-        initMonthToggle();
+    const password = sessionStorage.getItem("pass");
+    if (!password) {
+        window.location.replace("index.html");
+        return;
     }
 
-    requestAnimationFrame(() => {
-        document.querySelector('.summary').style.opacity = '1';
-        document.querySelector('.months').style.opacity = '1';
-    });
+    loading = true;
+    setStatus("Wczytywanie danych…");
+
+    let rootData;
+    try {
+        rootData = await loadAndDecryptFile(`${DATA_DIR}root_data.enc`, password);
+    } catch (ex) {
+        console.error("Cannot load root data:", ex);
+        showLoadError(ex, true);
+        loading = false;
+        return;
+    }
+
+    let entries;
+    try {
+        entries = await Promise.all(rootData.files.map(async file => ({
+            file,
+            period: parsePeriod(file),
+            data: await loadAndDecryptFile(`${DATA_DIR}${file}`, password)
+        })));
+    } catch (ex) {
+        console.error("Cannot load month data:", ex);
+        showLoadError(ex, false);
+        loading = false;
+        return;
+    }
+
+    const expenses = entries.reduce((sum, entry) => sum + Number(entry.data.totalPrice), 0);
+    renderSummary(Number(rootData.initialBudget), expenses, rootData.updatedAt);
+
+    const monthsContainer = document.querySelector(".months");
+    monthsContainer.replaceChildren(...entries.map(createMonthTile));
+    initMonthToggle();
+
+    setStatus(null);
+    loading = false;
 }
 
-window.addEventListener("DOMContentLoaded", async () => loadAllData());
+window.addEventListener("DOMContentLoaded", loadAllData);

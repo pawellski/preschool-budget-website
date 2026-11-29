@@ -1,0 +1,52 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Parents of children in the "Grupa Konwalie" preschool group. They open the site, mostly on their phones, to see where the money they paid into the shared group fund went and how much is left. A parent treasurer or the parent committee maintains the data. Parents only read; nothing on the site is edited by them.
+
+## Product Purpose
+
+Make the group fund's spending open and trusted. The site shows every expense, item by item and grouped by month and event, alongside the starting budget and the remaining budget for the 2025/2026 school year. Success means a parent can confirm the money is accounted for without having to ask the treasurer.
+
+## Positioning
+
+A private, password-protected record of one specific group's real spending, at line-item level (product, quantity, amount, per-event and per-month totals). It is not a generic budgeting tool. Its value is that the actual receipts-level detail is published to the parents who paid in.
+
+## Operating Context
+
+- Parents receive one shared password from the group and log in on `index.html`. The password is kept in `sessionStorage` and used to decrypt data in the browser.
+- `app.html` lists the months of the school year (September to June) as collapsible tiles. Each month holds events with item tables and a monthly total. A summary at the top shows "Początkowy budżet" and "Dostępny budżet".
+- The maintainer updates the data by editing JSON locally, encrypting it with `openssl enc -aes-256-cbc -salt -pbkdf2 -base64` (see README), and committing `.enc` files to `static/data/`. `root_data.enc` lists the month files and the initial budget.
+- Hosted as a static site on the custom domain `www.konwalie-finanse.edu.pl`. Versioned in `version.json` (v1.0.0 released 2026-11-29).
+
+## Capabilities and Constraints
+
+- **Static, no build step:** plain HTML, CSS and vanilla JS on static hosting. No framework, bundler or backend.
+- **Encrypted data only:** financial data stays in AES-256-CBC `.enc` files (PBKDF2-SHA256, 10,000 iterations) that are decrypted on the client. No plaintext financial data in the repo or in the page source.
+- **Polish only:** all UI copy is in Polish and amounts are shown in złoty (`1 234.56 zł`). No other language is planned.
+- Terminology in use: "Plan Finansowy", "Początkowy budżet", "Dostępny budżet", "Suma wydatków", "Razem", "Produkt / Liczba sztuk / Kwota".
+- **Multiple school years:** the site keeps all years. Each school year (2025/2026, 2026/2027, …) gets its own tab; historical years stay available read-only in their tabs, and each new year is added as a new tab. Not yet implemented: the current site shows only 2025/2026.
+
+## Brand Commitments
+
+- **Binding:** the name "Grupa Konwalie" must always appear; it is the group's identity.
+- **Open to reconsideration:** the lilies-of-the-valley illustration (`static/images/lilies-of-the-valley.png`) is the current asset, but it may be replaced or reworked in future design work.
+
+## Evidence on Hand
+
+- Real encrypted data for 2025-09 through 2026-06 plus `root_data.enc` in `static/data/`.
+- No testimonials, receipts or images of purchases exist. Don't fabricate figures, items or parent quotes. Never use real amounts in examples unless they come from the decrypted data.
+
+## Product Principles
+
+1. **Every złoty traceable.** Show item-level detail and totals that add up. Never round away or hide a line.
+2. **Answer "how much is left?" first.** The remaining budget is the question most parents come with.
+3. **Phone-first reading.** Parents check quickly on a phone, so tables and totals must stay legible on small screens.
+4. **Privacy by default.** The data stays encrypted at rest, and nothing financial leaks outside the password gate.
+5. **Simple to maintain.** One volunteer updates the site with a JSON file and an openssl command. Keep it that way.
