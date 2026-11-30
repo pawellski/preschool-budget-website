@@ -59,6 +59,14 @@ main {
     background: linear-gradient(to bottom, var(--field-top), var(--field-bottom) 45%, var(--canvas));
 }
 
+.lily-mark {
+    display: block;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 0.5rem;
+    color: var(--leaf);
+}
+
 h1 {
     margin: 0;
     font-size: clamp(1.75rem, 6vw, 2.25rem);
@@ -84,9 +92,32 @@ label {
     color: var(--ink);
 }
 
+.password-field {
+    position: relative;
+}
+
+.reveal-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.35rem;
+    width: auto;
+    margin: 0;
+    padding: 0.4rem 0.65rem;
+    transform: translateY(-50%);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--leaf);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.reveal-toggle:hover {
+    background: var(--surface-tint);
+}
+
 input {
     width: 100%;
-    padding: 0.7rem 0.85rem;
+    padding: 0.7rem 5rem 0.7rem 0.85rem;
     border: 1px solid var(--line-strong);
     border-radius: 10px;
     background: var(--surface);

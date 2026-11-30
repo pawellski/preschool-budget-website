@@ -241,13 +241,13 @@ h1 {
     margin: 1rem 0 0.75rem;
     border-radius: 999px;
     background: var(--track);
-    overflow: hidden;
+    position: relative;
 }
 
 .summary-bar-fill {
     display: block;
     height: 100%;
-    border-radius: inherit;
+    border-radius: 999px;
     background: var(--leaf);
 }
 
@@ -265,7 +265,7 @@ h1 {
 }
 
 .summary-date {
-    margin-top: 0.35rem !important;
+    margin-top: 0.2rem !important;
     font-size: 0.85rem;
     color: var(--ink-3);
 }
@@ -335,7 +335,7 @@ h1 {
     transition: border-color 0.25s ease, box-shadow 0.25s ease, margin 0.3s ease;
 }
 
-.month:hover {
+.month:not(.is-static):hover {
     border-color: var(--line-hover);
 }
 
@@ -397,6 +397,16 @@ h1 {
     border-color: var(--line);
 }
 
+.month.is-static .month-header {
+    cursor: default;
+    /* no chevron: keep the status aligned with the amounts above */
+    padding-right: calc(1.25rem + 1.75rem);
+}
+
+.month.is-static .month-header:hover {
+    background: transparent;
+}
+
 .month.is-empty .month-name {
     color: var(--ink-2);
     font-weight: 600;
@@ -454,13 +464,12 @@ h1 {
     font-variant-numeric: tabular-nums;
 }
 
-.month-empty {
-    margin: 1rem 0;
-    color: var(--ink-2);
-}
-
 .event {
     margin-top: 1.25rem;
+}
+
+.event.is-last {
+    margin-bottom: 1rem;
 }
 
 .event + .event {
@@ -475,15 +484,15 @@ h1 {
 
 table.items {
     width: 100%;
-    table-layout: fixed;
+    table-layout: auto;
     border-collapse: collapse;
     margin-bottom: 0.5rem;
     font-variant-numeric: tabular-nums;
 }
 
-.col-product { width: 55%; }
-.col-qty     { width: 20%; }
-.col-amount  { width: 25%; }
+/* Quantity and amount shrink to their content; the product takes the rest. */
+.col-qty,
+.col-amount  { width: 1%; }
 
 table.items th,
 table.items td {
@@ -514,8 +523,9 @@ table.items tbody tr + tr td {
     border-top: 1px solid var(--line);
 }
 
-table.items .product { text-align: left; overflow-wrap: anywhere; }
-table.items .qty     { text-align: center; }
+table.items .product { text-align: left; overflow-wrap: break-word; hyphens: auto; }
+table.items .qty     { text-align: center; white-space: nowrap; }
+table.items .qty-short { display: none; }
 table.items .amount  { text-align: right; white-space: nowrap; }
 
 table.items tfoot th,
@@ -554,12 +564,30 @@ footer {
     .month-header {
         padding: 0.95rem 1rem;
     }
+    .month.is-static .month-header {
+        padding-right: calc(1rem + 1.75rem);
+    }
     .month-inner {
         padding: 0 1rem;
     }
     footer {
         flex-direction: column;
         gap: 0.2rem;
+    }
+}
+
+/* Phones: the short header keeps the quantity column narrow so product
+   names have room; screen readers still hear "Liczba sztuk". */
+@media (max-width: 479px) {
+    table.items .qty-full { display: none; }
+    table.items .qty-short { display: inline; }
+}
+
+/* Very narrow phones: an amount must never be clipped, so long product
+   names may break inside a word here. */
+@media (max-width: 359px) {
+    table.items .product {
+        overflow-wrap: anywhere;
     }
 }
 

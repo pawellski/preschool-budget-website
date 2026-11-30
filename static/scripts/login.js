@@ -1,6 +1,7 @@
 const VALID_HASH = "17e19d2e23a17f289d8b663480ab8fc1bd1412dcb7cac484e57528d83629610f";
 
 const form = document.getElementById("login-form");
+
 const input = document.getElementById("password-input");
 const error = document.getElementById("login-error");
 
@@ -43,3 +44,13 @@ form.addEventListener("submit", async (e) => {
 });
 
 input.addEventListener("input", clearError);
+
+const revealToggle = document.querySelector(".reveal-toggle");
+revealToggle.addEventListener("click", () => {
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  revealToggle.textContent = show ? "Ukryj" : "Pokaż";
+  revealToggle.setAttribute("aria-pressed", String(show));
+  
+  input.focus();
+});

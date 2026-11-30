@@ -122,20 +122,20 @@ function formatLongDate(date) {
     return new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "long", year: "numeric" }).format(date);
 }
 
-// Full budget = green, half = amber, empty = red. Interpolated in OKLCH
-// between three stops so the middle reads as amber instead of muddy brown.
+// health 1 = green, 0.5 = amber, 0 = red. Interpolated in OKLCH between
+// three stops so the middle reads as amber instead of muddy brown.
 const BUDGET_COLOR_STOPS = [
     { at: 0.0, l: 0.55, c: 0.19, h: 28 },  // red
     { at: 0.5, l: 0.70, c: 0.16, h: 72 },  // amber
     { at: 1.0, l: 0.56, c: 0.15, h: 145 }  // green
 ];
 
-function budgetColor(remainingShare) {
+function budgetColor(health) {
     const stops = BUDGET_COLOR_STOPS;
-    const upperIndex = Math.max(1, stops.findIndex(stop => stop.at >= remainingShare));
+    const upperIndex = Math.max(1, stops.findIndex(stop => stop.at >= health));
     const a = stops[upperIndex - 1];
     const b = stops[upperIndex];
-    const t = (remainingShare - a.at) / (b.at - a.at);
+    const t = (health - a.at) / (b.at - a.at);
     const mix = key => a[key] + (b[key] - a[key]) * t;
     return `oklch(${mix("l").toFixed(3)} ${mix("c").toFixed(3)} ${mix("h").toFixed(1)})`;
 }
@@ -176,7 +176,7 @@ function createItemsTable(event) {
         <thead>
             <tr>
                 <th scope="col" class="product">Produkt</th>
-                <th scope="col" class="qty">Liczba sztuk</th>
+                <th scope="col" class="qty" aria-label="Liczba sztuk"><span class="qty-full">Liczba sztuk</span><span class="qty-short">Szt.</span></th>
                 <th scope="col" class="amount">Kwota</th>
             </tr>
         </thead>
@@ -207,15 +207,36 @@ function createItemsTable(event) {
     return table;
 }
 
+function hasSpending(data) {
+    return data.events.length > 0 && Number(data.totalPrice) !== 0;
+}
+
+// A month without spending has nothing to expand: render a plain row.
+function createStaticMonthRow(labelText, statusText) {
+    const row = el("section", "month is-empty is-static");
+    const heading = el("h2", "month-heading");
+    const line = el("div", "month-header");
+    line.append(el("span", "month-name", labelText), el("span", "month-sum is-muted", statusText));
+    heading.appendChild(line);
+    row.appendChild(heading);
+    return row;
+}
+
+function monthLabel(entry) {
+    return entry.period ? `${entry.data.month} ${entry.period.year}` : entry.data.month;
+}
+
 function createMonthTile(entry, index) {
     const { data, period } = entry;
-    const hasSpending = data.events.length > 0 && Number(data.totalPrice) !== 0;
-    const isFuture = comparePeriodToToday(period) > 0;
-    const label = period ? `${data.month} ${period.year}` : data.month;
-    const contentId = `month-content-${index}`;
+    const label = monthLabel(entry);
 
+    if (!hasSpending(data)) {
+        // Data is updated rarely, so an empty month (past or future) just says so.
+        return createStaticMonthRow(label, "brak wydatków");
+    }
+
+    const contentId = `month-content-${index}`;
     const monthDiv = el("section", "month");
-    if (!hasSpending) monthDiv.classList.add("is-empty");
     if (comparePeriodToToday(period) === 0) monthDiv.classList.add("open");
 
     const heading = el("h2", "month-heading");
@@ -223,14 +244,7 @@ function createMonthTile(entry, index) {
     button.type = "button";
     button.setAttribute("aria-controls", contentId);
     button.setAttribute("aria-expanded", "false");
-
-    const name = el("span", "month-name", label);
-    let statusText;
-    if (hasSpending) statusText = formatPrice(data.totalPrice);
-    else statusText = isFuture ? "jeszcze przed nami" : "brak wydatków";
-    const status = el("span", hasSpending ? "month-sum" : "month-sum is-muted", statusText);
-
-    button.append(name, status);
+    button.append(el("span", "month-name", label), el("span", "month-sum", formatPrice(data.totalPrice)));
     button.insertAdjacentHTML("beforeend", CHEVRON_SVG);
     heading.appendChild(button);
     monthDiv.appendChild(heading);
@@ -239,21 +253,20 @@ function createMonthTile(entry, index) {
     content.id = contentId;
     const inner = el("div", "month-inner");
 
-    if (hasSpending) {
-        data.events.forEach(event => {
-            const eventDiv = el("div", "event");
-            eventDiv.appendChild(el("h3", "event-title", event.name));
-            eventDiv.appendChild(createItemsTable(event));
-            inner.appendChild(eventDiv);
-        });
+    data.events.forEach(event => {
+        const eventDiv = el("div", "event");
+        eventDiv.appendChild(el("h3", "event-title", event.name));
+        eventDiv.appendChild(createItemsTable(event));
+        inner.appendChild(eventDiv);
+    });
 
+    // With a single event its "Suma wydatków" already is the month total.
+    if (data.events.length > 1) {
         const totalDiv = el("p", "month-total");
         totalDiv.append(el("span", null, "Razem"), el("span", "amount", formatPrice(data.totalPrice)));
         inner.appendChild(totalDiv);
     } else {
-        inner.appendChild(el("p", "month-empty", isFuture
-            ? "Ten miesiąc jeszcze się nie zaczął."
-            : "W tym miesiącu nie było wydatków."));
+        inner.lastChild.classList.add("is-last");
     }
 
     content.appendChild(inner);
@@ -261,12 +274,37 @@ function createMonthTile(entry, index) {
     return monthDiv;
 }
 
-function renderSummary(initialBudget, expenses, updatedAt) {
+// Share of the school year that has passed, from the month files' periods:
+// 0 before the first month starts, 1 after the last month ends.
+function elapsedYearShare(entries) {
+    const periods = entries.map(entry => entry.period);
+    if (periods.length === 0 || periods.some(p => !p)) return null;
+
+    const now = new Date();
+    const index = periods.findIndex(p => p.year === now.getFullYear() && p.month === now.getMonth() + 1);
+    if (index >= 0) {
+        const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        return (index + now.getDate() / daysInMonth) / periods.length;
+    }
+    return comparePeriodToToday(periods[0]) > 0 ? 0 : 1;
+}
+
+// Bar colour follows spending pace: green while spending keeps up with the
+// passing year, amber then red as it runs ahead (or the money runs out).
+function paceHealth(spentShare, elapsedShare, remainingShare) {
+    if (remainingShare <= 0) return 0;
+    const ahead = spentShare - elapsedShare;
+    if (ahead <= 0) return 1;
+    return Math.max(0, 1 - ahead / 0.3);
+}
+
+function renderSummary(initialBudget, expenses, updatedAt, elapsedShare) {
     const summary = document.querySelector(".summary");
     summary.replaceChildren();
 
     const available = initialBudget - expenses;
     const remainingShare = initialBudget > 0 ? Math.min(Math.max(available / initialBudget, 0), 1) : 0;
+    const spentShare = initialBudget > 0 ? expenses / initialBudget : 1;
     const remainingPercent = Math.round(remainingShare * 100);
 
     const label = el("p", "summary-label", "Dostępny budżet");
@@ -280,7 +318,7 @@ function renderSummary(initialBudget, expenses, updatedAt) {
     bar.setAttribute("aria-label", `Zostało ${remainingPercent}% początkowego budżetu`);
     const fill = el("span", "summary-bar-fill");
     fill.style.width = `${remainingShare * 100}%`;
-    fill.style.background = budgetColor(remainingShare);
+    fill.style.background = budgetColor(paceHealth(spentShare, elapsedShare ?? 1, remainingShare));
     bar.appendChild(fill);
 
     const detail = el("p", "summary-detail");
@@ -294,9 +332,7 @@ function renderSummary(initialBudget, expenses, updatedAt) {
     summary.append(label, amount, bar, detail);
 
     const date = parseIsoDate(updatedAt);
-    if (date) {
-        summary.appendChild(el("p", "summary-date", `Dane na dzień ${formatLongDate(date)}`));
-    }
+    if (date) summary.appendChild(el("p", "summary-date", `Dane na dzień ${formatLongDate(date)}`));
 
     summary.hidden = false;
 }
@@ -406,7 +442,7 @@ async function loadAllData() {
     }
 
     const expenses = entries.reduce((sum, entry) => sum + Number(entry.data.totalPrice), 0);
-    renderSummary(Number(rootData.initialBudget), expenses, rootData.updatedAt);
+    renderSummary(Number(rootData.initialBudget), expenses, rootData.updatedAt, elapsedYearShare(entries));
 
     const monthsContainer = document.querySelector(".months");
     monthsContainer.replaceChildren(...entries.map(createMonthTile));

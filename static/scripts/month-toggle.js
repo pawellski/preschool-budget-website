@@ -9,7 +9,7 @@ function setMonthOpen(month, open) {
 }
 
 function initMonthToggle() {
-    document.querySelectorAll(".month").forEach(month => {
+    document.querySelectorAll(".month:not(.is-static)").forEach(month => {
         setMonthOpen(month, month.classList.contains("open"));
 
         month.querySelector(".month-header").addEventListener("click", () => {
