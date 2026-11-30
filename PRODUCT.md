@@ -21,8 +21,8 @@ A private, password-protected record of one specific group's real spending, at l
 ## Operating Context
 
 - Parents receive one shared password from the group and log in on `index.html`. The password is kept in `sessionStorage` and used to decrypt data in the browser.
-- `app.html` lists the months of the school year (September to June) as collapsible tiles. Each month holds events with item tables and a monthly total. A summary at the top shows "Początkowy budżet" and "Dostępny budżet".
-- The maintainer updates the data by editing JSON locally, encrypting it with `openssl enc -aes-256-cbc -salt -pbkdf2 -base64` (see README), and committing `.enc` files to `static/data/`. `root_data.enc` lists the month files and the initial budget.
+- Each school year has its own page (`/budget/2025-26/`, `/budget/2026-27/`, …), reachable from a burger menu that also holds logout. Login opens the newest year; `app.html` forwards there for old bookmarks. A page lists the months of its school year (September to June) as collapsible tiles. Each month holds events with item tables and a monthly total. A summary at the top shows "Początkowy budżet" and "Dostępny budżet".
+- The maintainer updates the data by editing JSON locally, encrypting it with `openssl enc -aes-256-cbc -salt -pbkdf2 -base64` (see README), and committing `.enc` files to `static/data/<year>/` (`tools/encrypt-year.sh <year>` encrypts a whole year after checking the password). Each year's `root_data.enc` lists its month files, the initial budget and the `updatedAt` date.
 - Hosted as a static site on the custom domain `www.konwalie-finanse.edu.pl`. Versioned in `version.json` (v1.0.0 released 2026-11-29).
 
 ## Capabilities and Constraints
@@ -32,17 +32,17 @@ A private, password-protected record of one specific group's real spending, at l
 - **Polish only:** all UI copy is in Polish and amounts are shown in złoty (`1 234,56 zł`, comma decimal). No other language is planned.
 - **Item amounts are per-unit prices.** In each item, `price` ("Kwota") is the price per unit, or the average per unit when a deal applied (e.g. 9 cars for 48 zł → 5.33 zł). When `numberOfItems` is `"-"`, `price` is the amount for the whole line. An event's `totalPrice` ("Suma wydatków") is the amount actually paid. Quantity × price can differ from it by a few grosze, and that is accepted. Do not change the data format or recompute totals to hide the difference.
 - Terminology in use: "Plan Finansowy", "Początkowy budżet", "Dostępny budżet", "Suma wydatków", "Razem", "Produkt / Liczba sztuk / Kwota".
-- **Multiple school years:** the site keeps all years. Each school year (2025/2026, 2026/2027, …) gets its own tab; historical years stay available read-only in their tabs, and each new year is added as a new tab. Not yet implemented: the current site shows only 2025/2026.
+- **Multiple school years:** the site keeps all years. Each school year (2025/2026, 2026/2027, …) has its own page, listed newest first in `static/scripts/years.js` and switched via the burger menu; historical years stay available read-only. A year whose data is not yet published shows that state with a link to the previous year.
 
 ## Brand Commitments
 
 - **Binding:** the name "Grupa Konwalie" must always appear; it is the group's identity.
-- **Group mark:** a drawn line-art lily-of-the-valley sprig (`static/images/lily-mark.svg`, inlined in `app.html`) identifies the group on the budget page and is the favicon.
+- **Group mark:** a drawn line-art lily-of-the-valley sprig (`static/images/lily-mark.svg`, inlined in the site bar of each year page) identifies the group on the budget page and is the favicon.
 - **Open to reconsideration:** the lilies-of-the-valley photo (`static/images/lilies-of-the-valley.png`) now appears only on the login page as a welcome image. It was removed from the budget page as decoration that pushed the data down.
 
 ## Evidence on Hand
 
-- Real encrypted data for 2025-09 through 2026-06 plus `root_data.enc` in `static/data/`.
+- Real encrypted data for 2025-09 through 2026-06 plus `root_data.enc` in `static/data/2025-26/`. 2026/2027 has only empty plaintext templates so far (initial budget not yet known).
 - No testimonials, receipts or images of purchases exist. Don't fabricate figures, items or parent quotes. Never use real amounts in examples unless they come from the decrypted data.
 
 ## Product Principles

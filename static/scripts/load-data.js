@@ -63,7 +63,9 @@ async function decrypt(encBase64, password) {
     return new TextDecoder().decode(decrypted);
 }
 
-const DATA_DIR = "./static/data/";
+// Each school-year page sets <html data-year="2025-26">; its data lives in /static/data/<year>/.
+const SCHOOL_YEAR = document.documentElement.dataset.year || "";
+const DATA_DIR = `/static/data/${SCHOOL_YEAR}/`;
 
 class DataLoadError extends Error {
     constructor(kind, filePath, cause) {
@@ -319,7 +321,7 @@ function setStatus(message, { error = false, action = null } = {}) {
 
 function goToLogin() {
     sessionStorage.removeItem("pass");
-    window.location.replace("index.html");
+    window.location.replace("/");
 }
 
 function describeFile(filePath) {
@@ -334,6 +336,17 @@ function showLoadError(error, isRoot) {
 
     if (!(error instanceof DataLoadError) || error.kind === "network") {
         setStatus("Nie udało się pobrać danych. Sprawdź połączenie z internetem i spróbuj ponownie.", { error: true, action: retry });
+        return;
+    }
+
+    if (error.kind === "missing" && isRoot) {
+        const label = typeof yearLabel === "function" ? yearLabel(SCHOOL_YEAR) : SCHOOL_YEAR;
+        const index = typeof SCHOOL_YEARS !== "undefined" ? SCHOOL_YEARS.findIndex(y => y.slug === SCHOOL_YEAR) : -1;
+        const previous = index >= 0 ? SCHOOL_YEARS[index + 1] : undefined;
+        const action = previous
+            ? { label: `Zobacz rok ${previous.label}`, onClick: () => window.location.assign(yearPageUrl(previous.slug)) }
+            : null;
+        setStatus(`Dane za rok szkolny ${label} nie zostały jeszcze opublikowane.`, { action });
         return;
     }
 
@@ -361,7 +374,7 @@ async function loadAllData() {
 
     const password = sessionStorage.getItem("pass");
     if (!password) {
-        window.location.replace("index.html");
+        window.location.replace("/");
         return;
     }
 

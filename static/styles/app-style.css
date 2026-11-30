@@ -21,20 +21,181 @@ body {
     display: none !important;
 }
 
+/* ---------- site bar + burger menu ---------- */
+
+.site-bar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    /* align with the month column (800px max, 2rem side padding) */
+    padding: 0.75rem max(1.25rem, calc((100% - 736px) / 2)) 0;
+    background: var(--field-top);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.25rem 0.4rem 0.25rem 0;
+    border-radius: 10px;
+    color: var(--leaf);
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-decoration: none;
+}
+
+.brand .lily-mark {
+    flex: none;
+    width: 38px;
+    height: 38px;
+}
+
+.brand:focus-visible {
+    outline: 2px solid var(--leaf);
+    outline-offset: 2px;
+}
+
+.menu {
+    position: relative;
+}
+
+.menu-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--leaf);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.menu-toggle:hover,
+.menu-toggle[aria-expanded="true"] {
+    background: var(--surface);
+    border-color: var(--line);
+}
+
+.menu-toggle:focus-visible {
+    outline: 2px solid var(--leaf);
+    outline-offset: 2px;
+}
+
+.burger-icon {
+    width: 24px;
+    height: 24px;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    overflow: visible;
+}
+
+.burger-icon .line {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.menu-toggle[aria-expanded="true"] .line-top {
+    transform: translateY(5px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] .line-mid {
+    opacity: 0;
+}
+
+.menu-toggle[aria-expanded="true"] .line-bottom {
+    transform: translateY(-5px) rotate(-45deg);
+}
+
+.menu-panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    width: min(16rem, calc(100vw - 2rem));
+    padding: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow-open);
+    text-align: left;
+}
+
+.menu-label {
+    margin: 0.35rem 0.75rem 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-3);
+}
+
+.menu-years {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.menu-link,
+.menu-logout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.6rem 0.75rem;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.menu-link:hover,
+.menu-logout:hover {
+    background: var(--surface-tint);
+}
+
+.menu-link[aria-current="page"] {
+    background: var(--surface-tint);
+    color: var(--leaf);
+}
+
+.menu-check {
+    width: 1rem;
+    height: 1rem;
+    color: var(--leaf);
+}
+
+.menu-link:focus-visible,
+.menu-logout:focus-visible {
+    outline: 2px solid var(--leaf);
+    outline-offset: -2px;
+}
+
+.menu-logout {
+    margin-top: 0.35rem;
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 10px 10px;
+    color: var(--ink-2);
+    font-weight: 500;
+}
+
 /* ---------- header + summary ---------- */
 
 header {
     text-align: center;
-    padding: 2rem 1rem 2.5rem;
+    padding: 1.5rem 1rem 2.5rem;
     background: linear-gradient(to bottom, var(--field-top), var(--field-bottom) 75%, var(--canvas));
-}
-
-.lily-mark {
-    display: block;
-    width: 72px;
-    height: 72px;
-    margin: 0 auto 0.5rem;
-    color: var(--leaf);
 }
 
 h1 {
@@ -380,12 +541,11 @@ footer {
 /* ---------- responsiveness ---------- */
 
 @media (max-width: 600px) {
-    .lily-mark {
-        width: 60px;
-        height: 60px;
+    .site-bar {
+        padding: 0.6rem 0.75rem 0 1rem;
     }
     header {
-        padding-top: 1.5rem;
+        padding-top: 1rem;
         padding-bottom: 2rem;
     }
     .months {

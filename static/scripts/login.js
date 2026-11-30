@@ -36,7 +36,7 @@ form.addEventListener("submit", async (e) => {
   const hash = await sha256(password);
   if (hash === VALID_HASH) {
     sessionStorage.setItem("pass", password);
-    window.location.href = "app.html";
+    window.location.href = newestYearPageUrl();
   } else {
     showError("Nieprawidłowe hasło. Spróbuj ponownie.");
   }

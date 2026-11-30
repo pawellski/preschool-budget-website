@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pl" data-year="2025-26">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budżet 2025/2026 | Grupa Konwalie</title>
+    <link rel="icon" href="/static/images/lily-mark.svg" type="image/svg+xml">
+    <link href="/static/styles/tokens.css" rel="stylesheet" type="text/css">
+    <link href="/static/styles/app-style.css" rel="stylesheet" type="text/css">
+    <script src="/static/scripts/years.js"></script>
+    <script src="/static/scripts/nav.js"></script>
+    <script src="/static/scripts/month-toggle.js"></script>
+    <script src="/static/scripts/load-data.js"></script>
+  </head>
+<body>
+
+  <nav class="site-bar" aria-label="Menu główne">
+    <a class="brand" href="/budget/2025-26/">
+        <svg class="lily-mark" aria-hidden="true" focusable="false" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M25 61 C16 50 8 32 10 9 C24 22 29 42 25 61Z" fill="var(--mark-leaf, #d6e4c4)" stroke-width="2.4"/>
+          <path d="M24.5 58 C19 44 13 28 11 12" stroke-width="1.6"/>
+          <path d="M27 61 C26 28 34 9 59 15 M33.25 23.38 Q34.65 26.62 33.75 29.88 M39.52 16.83 Q40.92 19.43 40.02 22.03 M47.11 14.13 Q48.51 16.33 47.61 18.53 M56.08 14.4 Q57.48 16.2 56.58 18" stroke-width="2.4"/>
+          <path d="M33.75 29.88 C37.19 29.88 37.36 33.3 37.85 36.56 C38.51 37.48 37.03 37.78 35.55 36.87 C34.57 38.08 32.93 38.08 31.95 36.87 C30.47 37.78 28.99 37.48 29.65 36.56 C30.14 33.3 30.31 29.88 33.75 29.88Z M40.02 22.03 C43.12 22.03 43.26 25.11 43.71 28.05 C44.3 28.87 42.97 29.15 41.64 28.32 C40.75 29.42 39.28 29.42 38.39 28.32 C37.06 29.15 35.74 28.87 36.33 28.05 C36.77 25.11 36.92 22.03 40.02 22.03Z M47.61 18.53 C50.36 18.53 50.49 21.26 50.89 23.88 C51.41 24.61 50.23 24.85 49.05 24.12 C48.26 25.09 46.95 25.09 46.16 24.12 C44.98 24.85 43.8 24.61 44.33 23.88 C44.72 21.26 44.85 18.53 47.61 18.53Z M56.58 18 C58.99 18 59.11 20.39 59.45 22.68 C59.91 23.32 58.88 23.53 57.84 22.89 C57.16 23.74 56.01 23.74 55.32 22.89 C54.29 23.53 53.25 23.32 53.71 22.68 C54.06 20.39 54.17 18 56.58 18Z" fill="var(--mark-bell, #fefef9)" stroke-width="2.1"/>
+        </svg>
+      <span>Grupa Konwalie</span>
+    </a>
+    <div class="menu">
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-menu" aria-label="Otwórz menu"></button>
+      <div class="menu-panel" id="site-menu" hidden></div>
+    </div>
+  </nav>
+
+  <header>
+    <h1>Plan Finansowy 2025/2026</h1>
+    <section class="summary" aria-labelledby="summary-label" hidden></section>
+    <div class="load-status" role="status" aria-live="polite">
+      <p class="load-message">Wczytywanie danych…</p>
+    </div>
+  </header>
+
+  <main class="months"></main>
+
+  <footer>
+      <span>Grupa Konwalie © 2026 | All rights reserved</span>
+  </footer>
+</body>
+</html>
