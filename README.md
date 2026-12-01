@@ -4,6 +4,7 @@ The repository contains simple website for preschool budget
 ## Pages
 - `index.html` – login (site root `/`)
 - `budget/<year>/index.html` – one page per school year, served at `/budget/2025-26/`, `/budget/2026-27/`
+- `birthday/index.html` – birthday guide for parents, served at `/birthday/`
 - `app.html` – old address, forwards to the newest school year
 
 Pages use root-absolute paths (`/static/...`), so the site must be served from the domain root (as on www.konwalie-finanse.pl or a local server started in the repo folder).
@@ -16,6 +17,9 @@ Each school year has its own folder: `static/data/<year>/`, e.g. `static/data/20
 - `YYYY_MM.json` – one file per month (`month`, `totalPrice`, `events`)
 
 Only the encrypted `.enc` files are committed; the plaintext `.json` files are git-ignored.
+
+## Birthday guide
+The guide text and the gift survey answers live in `static/data/birthday/guide.json` (git-ignored). After editing, run `tools/encrypt-year.sh birthday` and commit `guide.enc`. The survey chart is computed from the `gifts.survey` answers, so adding an answer updates it.
 
 ## Adding a new school year
 1. Add the year at the top of `SCHOOL_YEARS` in `static/scripts/years.js`.

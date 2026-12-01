@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Encrypts every JSON file of one school year into the .enc files the site reads.
+# Encrypts every JSON file of one data folder (a school year or "birthday")
+# into the .enc files the site reads.
 # The password is checked against the hash in static/scripts/login.js first,
 # so a typo can't produce files nobody can open.
 #
 # Usage: tools/encrypt-year.sh 2026-27
+#        tools/encrypt-year.sh birthday
 set -euo pipefail
 
-year="${1:?Usage: $0 <school-year folder, e.g. 2026-27>}"
+year="${1:?Usage: $0 <data folder, e.g. 2026-27 or birthday>}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 dir="$root/static/data/$year"
 [ -d "$dir" ] || { echo "No such folder: static/data/$year" >&2; exit 1; }

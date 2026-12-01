@@ -1,4 +1,4 @@
-// Burger menu: school-year pages and logout.
+// Burger menu: school-year pages, info pages and logout.
 
 const BURGER_SVG = '<svg class="burger-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="line line-top" d="M4 7h16"/><path class="line line-mid" d="M4 12h16"/><path class="line line-bottom" d="M4 17h16"/></svg>';
 const CHECK_SVG = '<svg class="menu-check" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -44,7 +44,30 @@ function buildMenu(currentSlug) {
     logoutButton.textContent = "Wyloguj";
     logoutButton.addEventListener("click", logout);
 
-    panel.append(groupLabel, list, logoutButton);
+    const infoLabel = document.createElement("p");
+    infoLabel.className = "menu-label";
+    infoLabel.id = "menu-info-label";
+    infoLabel.textContent = "Dla rodziców";
+
+    const infoList = document.createElement("ul");
+    infoList.className = "menu-years";
+    infoList.setAttribute("aria-labelledby", "menu-info-label");
+
+    INFO_PAGES.forEach(page => {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.className = "menu-link";
+        link.href = page.url;
+        link.textContent = page.label;
+        if (window.location.pathname === page.url) {
+            link.setAttribute("aria-current", "page");
+            link.insertAdjacentHTML("beforeend", CHECK_SVG);
+        }
+        item.appendChild(link);
+        infoList.appendChild(item);
+    });
+
+    panel.append(groupLabel, list, infoLabel, infoList, logoutButton);
 
     function setOpen(open, { moveFocus = false } = {}) {
         toggle.setAttribute("aria-expanded", String(open));

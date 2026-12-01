@@ -19,3 +19,8 @@ function yearLabel(slug) {
 function newestYearPageUrl() {
     return yearPageUrl(SCHOOL_YEARS[0].slug);
 }
+
+// Other pages behind the same login, shown in the burger menu under the years.
+const INFO_PAGES = [
+    { url: "/birthday/", label: "Urodziny" }
+];
