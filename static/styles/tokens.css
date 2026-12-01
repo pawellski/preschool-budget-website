@@ -1,14 +1,14 @@
 /* Shared colour tokens for every page (app.html, index.html). */
 
 /* Palette: lily of the valley.
-   Pale leaf-green canvas, warm-white cards (the bells), leaf green as the one brand colour,
+   Cream canvas and warm-white cards (the bells), leaf green as the one brand colour,
    a soft green field that owns the top of the page. Amber/red only
    carry meaning: budget state and errors. */
 :root {
-    --canvas:        #f7f9f2;
-    --surface:       #fefef9;
-    --surface-tint:  #f6f8ed;
-    --surface-quiet: #f1f4ea;
+    --canvas:        #faf6ea;
+    --surface:       #fffdf7;
+    --surface-tint:  #f4f3e4;
+    --surface-quiet: #f4efe0;
     --field-top:     #e7eecf;
     --field-bottom:  #f0f2dd;
 
@@ -21,11 +21,11 @@
     --leaf-soft:     #6b8a5c;
     --leaf-ring:     #9dbd8e;
 
-    --line:          #e1e8d8;
+    --line:          #e4e2d0;
     --line-hover:    #c3d4b8;
     --line-strong:   #bcd0b5;
     --track:         #d1dbb8;
-    --footer:        #e3ebd8;
+    --footer-line:   #ddd9c4;
     --selection:     #cfe3c6;
     --mark-leaf:     #c9dbb2;
     --mark-bell:     var(--surface);

@@ -178,14 +178,45 @@ button:focus-visible {
 
 footer {
     flex-shrink: 0;
-    padding: 1rem;
-    background: var(--footer);
-    color: var(--ink);
-    font-size: 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    margin: 0 auto;
+    width: min(100% - 2rem, 736px);
+    padding: 1.25rem 0 1.75rem;
+    border-top: 1px solid var(--footer-line);
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 0.85rem;
     text-align: center;
 }
 
+.footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--leaf);
+    font-weight: 600;
+}
+
+.footer-brand img {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.footer-sep {
+    color: var(--line-hover);
+}
+
 @media (max-width: 600px) {
+    .footer-sep {
+        display: none;
+    }
+    footer {
+        flex-direction: column;
+    }
     .top-image {
         height: 160px;
     }
