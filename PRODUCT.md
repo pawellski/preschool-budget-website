@@ -23,7 +23,7 @@ A private, password-protected record of one specific group's real spending, at l
 - Parents receive one shared password from the group and log in on `index.html`. The password is kept in `sessionStorage` and used to decrypt data in the browser.
 - Each school year has its own page (`/budget/2025-26/`, `/budget/2026-27/`, …), reachable from a burger menu that also holds logout. Login opens the newest year; `app.html` forwards there for old bookmarks. A page lists the months of its school year (September to June) as collapsible tiles. Each month holds events with item tables and a monthly total. A summary at the top shows "Początkowy budżet" and "Dostępny budżet".
 - The maintainer updates the data by editing JSON locally, encrypting it with `openssl enc -aes-256-cbc -salt -pbkdf2 -base64` (see README), and committing `.enc` files to `static/data/<year>/` (`tools/encrypt-year.sh <year>` encrypts a whole year after checking the password). Each year's `root_data.enc` lists its month files, the initial budget and the `updatedAt` date.
-- Hosted as a static site on the custom domain `www.konwalie-finanse.edu.pl`. Versioned in `version.json` (v1.0.0 released 2026-11-29).
+- Hosted as a static site on the custom domain `www.konwalie-finanse.pl`. Versioned in `version.json` (v1.0.0 released 2026-11-29).
 
 ## Capabilities and Constraints
 

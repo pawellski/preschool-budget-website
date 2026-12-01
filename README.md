@@ -6,7 +6,7 @@ The repository contains simple website for preschool budget
 - `budget/<year>/index.html` – one page per school year, served at `/budget/2025-26/`, `/budget/2026-27/`
 - `app.html` – old address, forwards to the newest school year
 
-Pages use root-absolute paths (`/static/...`), so the site must be served from the domain root (as on www.konwalie-finanse.edu.pl or a local server started in the repo folder).
+Pages use root-absolute paths (`/static/...`), so the site must be served from the domain root (as on www.konwalie-finanse.pl or a local server started in the repo folder).
 
 School years are listed in `static/scripts/years.js` (newest first); the burger menu and the login redirect use that list.
 
