@@ -1,4 +1,4 @@
-const VALID_HASH = "17e19d2e23a17f289d8b663480ab8fc1bd1412dcb7cac484e57528d83629610f";
+const VALID_HASH = "140684dfcf6d5228f65ea3ba7dae398f7f82ff564dfaccdd86f82b755fe7b20c";
 
 const form = document.getElementById("login-form");
 
